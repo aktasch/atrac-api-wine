@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  mdencoder:
+    image: mdencoder:latest
+    container_name: mdEncoder
+    ports:
+      - "5000:5000"
+    environment:
+      - LOG_LEVEL=
+    volumes:
+      - ./uploads:/uploads
+    restart: unless-stopped

@@ -1,10 +1,51 @@
 # ATRAC Encode/Decode Server
 
-This is a basic [FastAPI](https://fastapi.tiangolo.com/) python application for running a windows executable atrac encoder as an API-driven service. It was originally designed for integration with [Web MiniDisc Pro](https://github.com/asivery/webminidisc).
+A [FastAPI](https://fastapi.tiangolo.com/) application that wraps the Sony PSP SDK ATRAC encoder (`psp_at3tool.exe`) running under Wine. Originally designed for integration with [Web MiniDisc Pro](https://github.com/asivery/webminidisc).
 
-## Installation
+## Setup
 
-No executables are provided in this repository. The current syntax of the script is designed to work with the ATRAC3 tool included with the Sony PSP SDK. Other executables such as [atracdenc](https://github.com/dcherednik/atracdenc) can be easily substituted
+### Prerequisites
 
-To build atracapi as a docker container, provide an encoder executable in the root of this repository with the name `psp_at3tool.exe` and run `docker build .` 
+- Docker
+- `psp_at3tool.exe` (from the Sony PSP SDK) — place in the repo root before building
 
+### Building & Running
+
+**Build the image:**
+
+```bash
+docker build -t mdencoder .
+```
+
+**Run with docker-compose:**
+
+```bash
+docker-compose up -d
+docker-compose down
+```
+
+**Run directly:**
+
+```bash
+docker run -d --name mdEncoder -p 5000:5000 mdencoder
+```
+
+The API will be available at `http://localhost:5000/docs` (Swagger UI).
+
+## API Endpoints
+
+- `POST /encode` — encode WAV to ATRAC
+- `POST /transcode` — convert arbitrary audio format to ATRAC (with optional loudness normalization or ReplayGain)
+- `POST /decode` — decode ATRAC to WAV
+
+## Supported ATRAC Formats
+
+LP2, LP4, LP105, PLUS48, PLUS64, PLUS96, PLUS128, PLUS160, PLUS192, PLUS256, PLUS320, PLUS352
+
+## Architecture Notes
+
+The Docker image uses a two-stage build:
+1. Builder stage compiles a static ffmpeg with custom audio filters (loudnorm, aresample, replaygain, volume)
+2. Runtime stage includes Wine (32-bit), the compiled ffmpeg, Python 3.11, and the PSP at3tool
+
+See [CLAUDE.md](CLAUDE.md) for detailed architecture information.
